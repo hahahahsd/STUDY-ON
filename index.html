@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>STUDY:ON — 함께 성장하는 공부 플랫폼</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-route="dashboard" aria-label="STUDY:ON 홈">
+        <span class="brand-mark"><i data-lucide="sparkles"></i></span>
+        <span class="brand-name">STUDY<span>:</span>ON</span>
+      </a>
+      <nav class="side-nav" aria-label="주 메뉴">
+        <p class="nav-label">학습</p>
+        <button class="nav-item active" data-route="dashboard"><i data-lucide="layout-dashboard"></i><span>대시보드</span></button>
+        <button class="nav-item" data-route="planner"><i data-lucide="calendar-days"></i><span>플래너</span></button>
+        <button class="nav-item" data-route="subjects"><i data-lucide="book-open"></i><span>과목 관리</span></button>
+        <button class="nav-item" data-route="timer"><i data-lucide="timer"></i><span>학습 타이머</span></button>
+        <button class="nav-item" data-route="exams"><i data-lucide="clipboard-check"></i><span>시험 관리</span></button>
+        <button class="nav-item" data-route="stats"><i data-lucide="chart-no-axes-combined"></i><span>학습 통계</span></button>
+        <p class="nav-label">커뮤니티</p>
+        <button class="nav-item" data-route="community"><i data-lucide="messages-square"></i><span>질문 게시판</span><b class="nav-badge" id="new-post-count">0</b></button>
+        <button class="nav-item" data-route="mypage"><i data-lucide="circle-user-round"></i><span>마이페이지</span></button>
+      </nav>
+      <div class="sidebar-profile">
+        <div class="avatar" id="side-avatar">학</div>
+        <div class="profile-copy"><strong id="side-name">학생</strong><span id="side-level">레벨 1 · 새 학습자</span></div>
+        <button class="icon-button" id="settings-button" aria-label="설정"><i data-lucide="settings"></i></button>
+      </div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="메뉴 열기"><i data-lucide="menu"></i></button>
+        <div class="top-search">
+          <i data-lucide="search"></i>
+          <input id="global-search" type="search" placeholder="과목, 질문, 태그를 검색하세요" aria-label="통합 검색">
+          <kbd>⌘ K</kbd>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" id="notification-button" aria-label="알림"><i data-lucide="bell"></i><span class="notice-dot"></span></button>
+          <button class="quick-add" id="quick-add"><i data-lucide="plus"></i><span>새 기록</span></button>
+        </div>
+      </header>
+      <section id="page-content" class="page-content" aria-live="polite"></section>
+    </main>
+  </div>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  <dialog id="app-dialog" class="app-dialog"><div id="dialog-content"></div></dialog>
+</body>
+</html>
