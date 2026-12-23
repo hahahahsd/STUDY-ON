@@ -1,6 +1,7 @@
 const $=(s,p=document)=>p.querySelector(s);
 const $$=(s,p=document)=>[...p.querySelectorAll(s)];
 const key='studyon-data-v1';
+const staticHosting=location.hostname.endsWith('github.io');
 const defaultData={
   profile:{id:'student-local',name:'학생',level:1},
   tasks:[],
@@ -32,6 +33,7 @@ let timerSeconds=25*60,timerRunning=false,timerId=null,timerMode='pomodoro';
 let pendingDeletePostId=null;
 function save(){localStorage.setItem(key,JSON.stringify(data))}
 async function syncServerPosts(){
+  if(staticHosting)return;
   try{
     const [postResult,meResult]=await Promise.all([fetch('/api/posts'),fetch('/api/me')]);
     if(postResult.ok&&meResult.ok){
@@ -194,6 +196,11 @@ function writePostDialog(){
   $('#post-form').addEventListener('submit',e=>{
     e.preventDefault();const f=new FormData(e.currentTarget);
     const payload={category:f.get('category'),title:f.get('title'),body:f.get('body'),tags:f.get('tags').split(',').map(x=>x.trim()).filter(Boolean)};
+    if(staticHosting){
+      data.posts.unshift({id:Date.now(),...payload,author:f.get('author'),authorId:f.get('author')==='익명'?null:data.profile.id,likes:0,comments:0,answers:[],views:1,solved:false,bookmarked:false});
+      save();closeDialog();render();toast('질문이 이 브라우저에 저장되었습니다.');
+      return;
+    }
     fetch('/api/me').then(r=>r.json()).then(async me=>{
       if(!me.user){
         openAuthDialog();
@@ -285,6 +292,11 @@ function postDetail(id){
     e.preventDefault();
     const body=new FormData(e.currentTarget).get('answer').trim();
     if(!body)return;
+    if(staticHosting){
+      p.answers.push({id:Date.now(),author:data.profile.name,body,createdAt:new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date()),accepted:false});
+      p.comments=p.answers.length;save();closeDialog();render();toast('답변이 이 브라우저에 저장되었습니다.');
+      return;
+    }
     fetch('/api/me').then(r=>r.json()).then(async me=>{
       if(!me.user){openAuthDialog();return;}
       const response=await fetch(`/api/posts/${encodeURIComponent(p.id)}/answers`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({body})});
@@ -343,6 +355,11 @@ document.addEventListener('click',e=>{
       const postId=action.dataset.post;
       const p=data.posts.find(x=>String(x.id)===String(postId));
       if(p&&(p.authorId===data.profile.id || (!p.authorId&&p.author===data.profile.name))){
+        if(staticHosting){
+          data.posts=data.posts.filter(x=>String(x.id)!==String(postId));
+          pendingDeletePostId=null;save();closeDialog();render();toast('게시글을 삭제했습니다.');
+          return;
+        }
         fetch(`/api/posts/${encodeURIComponent(postId)}`,{method:'DELETE'})
           .then(async response=>{const result=await response.json();if(!response.ok){toast(result.error||'삭제에 실패했습니다.','error');return;}pendingDeletePostId=null;closeDialog();await syncServerPosts();render();toast('게시글을 삭제했습니다.')})
           .catch(()=>toast('서버에 연결할 수 없습니다.','error'));
@@ -352,6 +369,11 @@ document.addEventListener('click',e=>{
       const p=data.posts.find(x=>String(x.id)===String(action.dataset.post));
       const answerId=action.dataset.answer;
       if(p){
+        if(staticHosting){
+          p.answers.forEach(answer=>answer.accepted=String(answer.id)===String(answerId));
+          p.solved=true;save();postDetail(p.id);toast('답변을 채택했습니다.');
+          return;
+        }
         fetch(`/api/posts/${encodeURIComponent(p.id)}/answers/${encodeURIComponent(answerId)}/accept`,{method:'POST'})
           .then(async response=>{const result=await response.json();if(!response.ok){toast(result.error||'답변 채택에 실패했습니다.','error');return;}await syncServerPosts();postDetail(p.id);toast('답변을 채택했습니다.')})
           .catch(()=>toast('서버에 연결할 수 없습니다.','error'));
@@ -390,6 +412,11 @@ document.addEventListener('click',e=>{
   }
   if(e.target.closest('#quick-add'))taskDialog();
   if(e.target.closest('#settings-button')){
+    if(staticHosting){
+      openDialog('개인 설정',`<form class="form-grid" id="profile-form"><div class="field full"><label>닉네임</label><input name="name" value="${escapeHtml(data.profile.name)}" required maxlength="20"></div><div class="dialog-actions"><button type="button" class="secondary-button" data-action="close-dialog">취소</button><button type="submit" class="primary-button">저장</button></div></form>`);
+      $('#profile-form').addEventListener('submit',ev=>{ev.preventDefault();const f=new FormData(ev.currentTarget);data.profile.name=f.get('name').trim();save();$('#side-name').textContent=data.profile.name;$('#side-avatar').textContent=data.profile.name.slice(0,1);closeDialog();toast('닉네임을 이 브라우저에 저장했습니다.')});
+      return;
+    }
     fetch('/api/me').then(r=>r.json()).then(me=>{
       if(!me.user){openAuthDialog();return;}
       openDialog('개인 설정',`<div style="font-size:12px;line-height:1.8"><b>${escapeHtml(me.user.nickname)}</b>님으로 로그인 중입니다.<br>계정 정보는 서버에 안전하게 저장됩니다.</div><div class="dialog-actions"><button type="button" class="secondary-button" data-action="logout">로그아웃</button><button type="button" class="primary-button" data-action="close-dialog">닫기</button></div>`);
